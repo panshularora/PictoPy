@@ -96,9 +96,11 @@ export const AvatarSelectionStep: React.FC<AvatarNameSelectionStepProps> = ({
   };
 
   const handleNextClick = () => {
-    dispatch(setName(name));
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    dispatch(setName(trimmedName));
     dispatch(setAvatar(selectedAvatar));
-    localStorage.setItem('name', name);
+    localStorage.setItem('name', trimmedName);
     localStorage.setItem('avatar', selectedAvatar);
     dispatch(markCompleted(stepIndex));
   };
@@ -225,7 +227,7 @@ export const AvatarSelectionStep: React.FC<AvatarNameSelectionStepProps> = ({
           <Button
             className="cursor-pointer px-4 py-1 text-sm"
             onClick={handleNextClick}
-            disabled={!name || !selectedAvatar || longWordError}
+            disabled={!name.trim() || !selectedAvatar || longWordError}
           >
             Next
           </Button>

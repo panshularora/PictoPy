@@ -54,6 +54,24 @@ describe('Name validation - AccountSettingsCard', () => {
       screen.getByText('Press Enter to save • Esc to cancel'),
     ).toBeInTheDocument();
   });
+
+  test('rejects whitespace-only inline edit and trims valid names on commit', async () => {
+    const { user, input } = await setup();
+
+    await user.type(input, '   {Enter}');
+    expect(
+      screen.getByPlaceholderText("Name can't be empty"),
+    ).toBeInTheDocument();
+
+    await user.clear(input);
+    await user.type(input, '  Alice Smith  {Enter}');
+    expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+
+    const avatarButtons = screen.getAllByRole('button', { name: 'Avatar' });
+    await user.click(avatarButtons[0]);
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+    expect(localStorage.getItem('name')).toBe('Alice Smith');
+  });
 });
 
 describe('Save Changes button - AccountSettingsCard', () => {

@@ -104,7 +104,14 @@ const AccountSettingsCard = forwardRef<AccountSettingsCardHandle>(
 
     const handleSaveNameEdit = () => {
       if (longWordError) return;
-      setLocalName(nameDraft);
+      const trimmed = nameDraft.trim();
+      if (!trimmed) {
+        setNameError(true);
+        return;
+      }
+      setNameError(false);
+      setLocalName(trimmed);
+      setNameDraft(trimmed);
       setIsEditingName(false);
     };
 
@@ -115,9 +122,10 @@ const AccountSettingsCard = forwardRef<AccountSettingsCardHandle>(
     };
 
     const handleSave = (): boolean => {
-      if (!name.trim()) {
+      const trimmedName = name.trim();
+      if (!trimmedName) {
         setNameError(true);
-        setNameDraft(name);
+        setNameDraft('');
         setIsEditingName(true);
         return false;
       }
@@ -126,11 +134,13 @@ const AccountSettingsCard = forwardRef<AccountSettingsCardHandle>(
       if (!selectedAvatar) return false;
 
       try {
-        dispatch(setName(name));
+        const trimmedName = name.trim();
+        dispatch(setName(trimmedName));
         dispatch(setAvatar(selectedAvatar));
-        localStorage.setItem('name', name);
+        localStorage.setItem('name', trimmedName);
         localStorage.setItem('avatar', selectedAvatar);
-        setSavedName(name);
+        setLocalName(trimmedName);
+        setSavedName(trimmedName);
         setSavedAvatar(selectedAvatar);
         return true;
       } catch (error) {

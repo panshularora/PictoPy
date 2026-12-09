@@ -316,4 +316,19 @@ describe('Navbar Component', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/ai-tagging');
     expect(screen.queryByText('See all people')).not.toBeInTheDocument();
   });
+
+  it('displays the trimmed full userName without dropping words after a leading space', () => {
+    (useSelector as unknown as jest.Mock).mockImplementation((selector) => {
+      if (selector === selectName) return '  Alice Smith  ';
+      if (selector === selectAvatar) return '/test-avatar.png';
+      return selector({
+        search: { queryImage: null },
+        faceClusters: { clusters: [] },
+      });
+    });
+
+    render(<Navbar />);
+
+    expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+  });
 });

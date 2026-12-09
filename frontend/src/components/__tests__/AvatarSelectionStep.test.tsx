@@ -59,4 +59,19 @@ describe('Name validation - AvatarSelectionStep', () => {
     );
     expect(screen.queryByText('Preview')).not.toBeInTheDocument();
   });
+
+  test('disables Next on whitespace-only name and trims saved name', async () => {
+    const { user, input } = setup();
+
+    await user.type(input, '   ');
+    expect(screen.getByRole('button', { name: /next/i })).toBeDisabled();
+
+    await user.clear(input);
+    await user.type(input, '  Alice Smith  ');
+    const nextButton = screen.getByRole('button', { name: /next/i });
+    expect(nextButton).toBeEnabled();
+
+    await user.click(nextButton);
+    expect(localStorage.getItem('name')).toBe('Alice Smith');
+  });
 });

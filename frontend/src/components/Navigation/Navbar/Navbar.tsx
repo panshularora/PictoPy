@@ -225,9 +225,9 @@ export function Navbar() {
             Welcome{' '}
             <span
               className="text-muted-foreground inline-block max-w-[150px] truncate align-bottom"
-              title={userName}
+              title={userName?.trim() ?? ''}
             >
-              {userName?.split(' ')[0] ?? ''}
+              {userName?.trim() ?? ''}
             </span>
           </span>
           <Link to="/settings#account" className="p-2">
