@@ -1,4 +1,5 @@
 import React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import {
   DownloadCloud,
@@ -59,6 +60,7 @@ interface TierCardProps {
   taskId: string | null;
   onInstall: (tier: string) => void;
   onComplete: (tier: string) => void;
+  onError: (tier: string, message: string) => void;
   isInstalledJustNow: boolean;
 }
 
@@ -72,15 +74,19 @@ const TierCard: React.FC<TierCardProps> = ({
   taskId,
   onInstall,
   onComplete,
+  onError,
   isInstalledJustNow,
 }) => {
-  const { status, percent, modelKey } = useModelDownloadProgress(taskId);
+  const { status, percent, modelKey, errorMsg } =
+    useModelDownloadProgress(taskId);
 
   React.useEffect(() => {
     if (status === 'complete') {
       onComplete(tier);
+    } else if (status === 'error') {
+      onError(tier, errorMsg || 'Failed to download model.');
     }
-  }, [status, onComplete, tier]);
+  }, [status, errorMsg, onComplete, onError, tier]);
 
   const isDownloading = taskId !== null && !isInstalledJustNow;
   const displayPercent = isInstalledJustNow ? 100 : percent;
@@ -193,25 +199,38 @@ export const AvailableTab: React.FC<AvailableTabProps> = ({
   setInstalledJustNow,
 }) => {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
 
   const { data: hwData } = usePictoQuery({
     queryKey: ['models', 'hardware'],
     queryFn: fetchHardwareInfo,
   });
 
-  const handleInstall = async (tier: string) => {
-    try {
-      setDownloadingTiers((prev) => new Map(prev).set(tier, ''));
-      const data = await setupModelTier(tier);
-      setDownloadingTiers((prev) =>
-        new Map(prev).set(tier, data.task_id || ''),
-      );
-    } catch (err) {
+  const clearDownloadingTier = React.useCallback(
+    (tier: string) => {
       setDownloadingTiers((prev) => {
+        if (!prev.has(tier)) return prev;
         const next = new Map(prev);
         next.delete(tier);
         return next;
       });
+    },
+    [setDownloadingTiers],
+  );
+
+  const handleInstall = async (tier: string) => {
+    try {
+      setDownloadingTiers((prev) => new Map(prev).set(tier, ''));
+      const data = await setupModelTier(tier);
+      const taskId = data?.task_id;
+      if (!taskId) {
+        clearDownloadingTier(tier);
+        queryClient.invalidateQueries({ queryKey: ['models', 'status'] });
+        return;
+      }
+      setDownloadingTiers((prev) => new Map(prev).set(tier, taskId));
+    } catch (err) {
+      clearDownloadingTier(tier);
       dispatch(
         showGlobalAlert({
           title: 'Install Failed',
@@ -240,8 +259,29 @@ export const AvailableTab: React.FC<AvailableTabProps> = ({
         if (prev.has(tier)) return prev;
         return new Set(prev).add(tier);
       });
+      clearDownloadingTier(tier);
+      queryClient.invalidateQueries({ queryKey: ['models', 'status'] });
     },
-    [dispatch, installedJustNow, setInstalledJustNow],
+    [
+      clearDownloadingTier,
+      dispatch,
+      installedJustNow,
+      queryClient,
+      setInstalledJustNow,
+    ],
+  );
+
+  const handleError = React.useCallback(
+    (tier: string, message: string) => {
+      clearDownloadingTier(tier);
+      dispatch(
+        showGlobalAlert({
+          title: 'Install Failed',
+          message,
+        }),
+      );
+    },
+    [clearDownloadingTier, dispatch],
   );
 
   if (isLoading) {
@@ -375,9 +415,10 @@ export const AvailableTab: React.FC<AvailableTabProps> = ({
                   isPartial={bundle.isPartial}
                   combinedSize={bundle.combinedSize}
                   isRecommended={isRecommended}
-                  taskId={downloadingTiers.get(bundle.tier) || null}
+                  taskId={downloadingTiers.get(bundle.tier) ?? null}
                   onInstall={handleInstall}
                   onComplete={handleComplete}
+                  onError={handleError}
                   isInstalledJustNow={bundle.isInstalledJustNow}
                 />
               );
@@ -396,9 +437,10 @@ export const AvailableTab: React.FC<AvailableTabProps> = ({
               description={SEMANTIC_BUNDLE_DESCRIPTION}
               isPartial={semanticBundle.isPartial}
               combinedSize={semanticBundle.combinedSize}
-              taskId={downloadingTiers.get('semantic') || null}
+              taskId={downloadingTiers.get('semantic') ?? null}
               onInstall={handleInstall}
               onComplete={handleComplete}
+              onError={handleError}
               isInstalledJustNow={semanticBundle.isInstalledJustNow}
             />
           </div>

@@ -6,6 +6,7 @@ import { AvailableTab } from './AvailableTab';
 import { Download, Cloud } from 'lucide-react';
 import { usePictoQuery } from '@/hooks/useQueryExtension';
 import { fetchModelStatus } from '@/api/api-functions';
+import { SEMANTIC_BUNDLE_KEYS } from '@/types/models';
 
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { emit } from '@tauri-apps/api/event';
@@ -44,14 +45,20 @@ export const ModelManager: React.FC = () => {
 
       for (const [tier] of downloadingTiers) {
         const modelsArr = Object.values(statusData.data);
-        const objModel = modelsArr.find(
-          (m) => m.tier === tier && m.feature === 'object_detection',
-        );
-        const faceModel = modelsArr.find(
-          (m) => m.tier === tier && m.feature === 'face_detection',
-        );
+        const allInstalled =
+          tier === 'semantic'
+            ? SEMANTIC_BUNDLE_KEYS.every((k) => statusData.data[k]?.installed)
+            : (() => {
+                const objModel = modelsArr.find(
+                  (m) => m.tier === tier && m.feature === 'object_detection',
+                );
+                const faceModel = modelsArr.find(
+                  (m) => m.tier === tier && m.feature === 'face_detection',
+                );
+                return Boolean(objModel?.installed && faceModel?.installed);
+              })();
 
-        if (objModel?.installed && faceModel?.installed) {
+        if (allInstalled) {
           newInstalledJustNow.add(tier);
           newDownloading.delete(tier);
           changed = true;
