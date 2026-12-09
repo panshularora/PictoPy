@@ -219,4 +219,18 @@ describe('PersonImages videos', () => {
       screen.queryByRole('heading', { name: 'Videos' }),
     ).not.toBeInTheDocument();
   });
+
+  test('displays Person fallback instead of random_name for unnamed clusters', async () => {
+    fetchClusterImages.mockImplementation(async () => ({
+      success: true,
+      data: { images: personAImages, videos: [], cluster_name: null },
+    }));
+
+    renderPerson('cluster-12ab');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Person 12ab' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('random_name')).not.toBeInTheDocument();
+  });
 });

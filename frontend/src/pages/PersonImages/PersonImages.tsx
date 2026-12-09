@@ -4,7 +4,7 @@ import { ImageCard } from '@/components/Media/ImageCard';
 import { MediaView } from '@/components/Media/MediaView';
 import { VideoCard } from '@/components/Media/VideoCard';
 import { VideoPlayerOverlay } from '@/components/VideoPlayer/VideoPlayerOverlay';
-import { facePhotoToImage } from '@/utils/personUtils';
+import { facePhotoToImage, getPersonName } from '@/utils/personUtils';
 import { setCurrentViewIndex, setImages } from '@/features/imageSlice';
 import {
   setCurrentViewIndex as setCurrentVideoViewIndex,
@@ -20,6 +20,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Check, Pencil, ArrowLeft } from 'lucide-react';
 
+const resolveClusterDisplayName = (
+  clusterId?: string,
+  clusterName?: string | null,
+): string => {
+  if (clusterName) return clusterName;
+  if (!clusterId) return 'Unnamed Person';
+  return getPersonName({
+    cluster_id: clusterId,
+    cluster_name: '',
+    face_count: 0,
+    video_count: 0,
+  });
+};
+
 export const PersonImages = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -28,7 +42,9 @@ export const PersonImages = () => {
   const images = useSelector(selectImages);
   const isVideoViewOpen = useSelector(selectIsVideoViewOpen);
   const videos = useSelector(selectVideos);
-  const [clusterName, setClusterName] = useState<string>('random_name');
+  const [clusterName, setClusterName] = useState<string>(() =>
+    resolveClusterDisplayName(clusterId),
+  );
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const [loadedClusterId, setLoadedClusterId] = useState<string | undefined>(
@@ -53,7 +69,7 @@ export const PersonImages = () => {
       const res = data?.data;
       dispatch(setImages((res?.images ?? []).map(facePhotoToImage)));
       dispatch(setVideos(res?.videos ?? []));
-      setClusterName(res?.cluster_name || 'random_name');
+      setClusterName(resolveClusterDisplayName(clusterId, res?.cluster_name));
       setLoadedClusterId(clusterId);
       dispatch(hideLoader());
     }
@@ -71,7 +87,7 @@ export const PersonImages = () => {
   const displayName =
     clusterId !== undefined && loadedClusterId === clusterId
       ? clusterName
-      : (data?.data?.cluster_name ?? 'random_name');
+      : resolveClusterDisplayName(clusterId, data?.data?.cluster_name);
 
   const handleEditName = () => {
     setClusterName(clusterName);
