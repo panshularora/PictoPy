@@ -229,6 +229,8 @@ export const InstalledTab: React.FC<InstalledTabProps> = ({
                       >
                         {isActivating ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : isActive ? (
+                          'Active'
                         ) : (
                           'Set active'
                         )}
@@ -236,7 +238,13 @@ export const InstalledTab: React.FC<InstalledTabProps> = ({
                       <Button
                         variant="destructive"
                         size="icon"
-                        disabled={isUninstalling}
+                        disabled={isActive || isUninstalling}
+                        aria-label={`Uninstall ${formatTierLabel(tier)}`}
+                        title={
+                          isActive
+                            ? 'Active tier cannot be uninstalled'
+                            : `Uninstall ${formatTierLabel(tier)}`
+                        }
                         onClick={() => {
                           setUninstallingTarget({
                             id: tier,
@@ -280,6 +288,8 @@ export const InstalledTab: React.FC<InstalledTabProps> = ({
                   variant="destructive"
                   size="icon"
                   disabled={isUninstalling}
+                  aria-label={`Uninstall ${SEMANTIC_BUNDLE_TITLE}`}
+                  title={`Uninstall ${SEMANTIC_BUNDLE_TITLE}`}
                   onClick={() => {
                     setUninstallingTarget({
                       id: 'semantic',
