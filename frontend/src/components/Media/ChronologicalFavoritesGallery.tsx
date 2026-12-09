@@ -49,7 +49,7 @@ export const ChronologicalFavoritesGallery = ({
   videos,
   sortBy = 'date',
   showTitle = false,
-  title = 'Favorites',
+  title = 'Favourites',
   titleRight,
   className = '',
   onMonthOffsetsChange,

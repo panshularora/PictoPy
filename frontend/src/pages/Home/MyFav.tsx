@@ -69,7 +69,7 @@ export const MyFav = () => {
   useMutationFeedback(
     { isPending: isImagesLoading || isVideosLoading },
     {
-      loadingMessage: 'Loading favorites',
+      loadingMessage: 'Loading favourites',
       showSuccess: false,
       showError: false,
     },
@@ -131,7 +131,7 @@ export const MyFav = () => {
   if (favouriteCount === 0) {
     return (
       <div className="p-6">
-        <h1 className="mb-6 text-2xl font-bold">Favorites</h1>
+        <h1 className="mb-6 text-2xl font-bold">Favourites</h1>
         <div className="flex flex-col items-center justify-center py-16 text-center">
           {/* Heart Icon/Sticker */}
           <div className="bg-muted/50 mb-6 flex h-32 w-32 items-center justify-center rounded-full">
@@ -140,11 +140,11 @@ export const MyFav = () => {
 
           {/* Text Content */}
           <h2 className="text-foreground mb-3 text-xl font-semibold">
-            No Favorites Yet
+            No Favourites Yet
           </h2>
           <p className="text-muted-foreground mb-6 max-w-md">
             Start building your collection by marking images and videos as
-            favorites. Click the heart icon on any item to add it here.
+            favourites. Click the heart icon on any item to add it here.
           </p>
         </div>
       </div>
@@ -164,7 +164,7 @@ export const MyFav = () => {
             videos={favouriteVideos}
             sortBy={sortBy}
             showTitle={true}
-            title="Favorites"
+            title="Favourites"
             titleRight={
               <GallerySortDropdown
                 value={sortBy}

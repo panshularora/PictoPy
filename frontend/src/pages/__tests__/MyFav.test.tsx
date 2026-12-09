@@ -204,4 +204,27 @@ describe('MyFav (Favorites) page', () => {
     await screen.findByAltText('summer-photo.jpg');
     expect(screen.queryByText(/June 2024/)).not.toBeInTheDocument();
   });
+
+  test('renders consistent Favourites headings in empty and populated states', async () => {
+    jest.mocked(fetchAllImages).mockResolvedValue({ success: true, data: [] });
+    jest.mocked(fetchAllVideos).mockResolvedValue({ success: true, data: [] });
+
+    const { unmount } = render(<MyFav />);
+    expect(
+      await screen.findByRole('heading', { name: 'Favourites' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'No Favourites Yet' }),
+    ).toBeInTheDocument();
+    unmount();
+
+    jest.mocked(fetchAllImages).mockResolvedValue({
+      success: true,
+      data: [makeImage()],
+    });
+    render(<MyFav />);
+    expect(
+      await screen.findByRole('heading', { name: 'Favourites' }),
+    ).toBeInTheDocument();
+  });
 });
