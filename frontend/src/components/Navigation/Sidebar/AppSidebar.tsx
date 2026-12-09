@@ -62,7 +62,7 @@ export function AppSidebar() {
       className="border-border/40 border-r shadow-sm"
     >
       <SidebarHeader className="flex justify-center py-3">
-        <div className="text-lg font-semibold">.</div>
+        <div className="h-7" aria-hidden="true" />
       </SidebarHeader>
       <SidebarSeparator className="mx-3 opacity-50" />
       <SidebarContent className="py-4">

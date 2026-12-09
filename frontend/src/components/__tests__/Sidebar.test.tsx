@@ -47,6 +47,7 @@ describe('Sidebar', () => {
       expect(screen.getByText('Albums')).toBeInTheDocument();
       expect(screen.getByText('Memories')).toBeInTheDocument();
       expect(screen.getByText('Settings')).toBeInTheDocument();
+      expect(screen.queryByText('.')).not.toBeInTheDocument();
     });
   });
 
